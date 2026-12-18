@@ -1,0 +1,27 @@
+# Define como ejecutar, verificar y limitar el servicio AgendaTurnos.
+services:
+  web:
+    build:
+      context: .
+    image: agendaturnos:local
+    container_name: agendaturnos-web
+    # Publica el puerto 80 del contenedor en el 8080 del equipo.
+    ports:
+      - "8080:80"
+    # Estado operativo: consulta verificacion.html desde dentro del contenedor.
+    # Se usa 127.0.0.1 y no localhost para evitar que resuelva a IPv6.
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/verificacion.html"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+    # Limites de la simulacion: dan contexto para interpretar docker stats.
+    mem_limit: 128m
+    cpus: 0.50
+    # Rotacion de logs para evitar crecimiento indefinido.
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

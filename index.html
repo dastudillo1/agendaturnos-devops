@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AgendaTurnos</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 800px; margin: 2rem auto; padding: 0 1rem; color: #222; }
+    h1 { color: #0b5394; }
+    h2 { border-bottom: 2px solid #0b5394; padding-bottom: 0.3rem; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid #ccc; padding: 0.5rem; text-align: left; }
+    label { display: block; margin-top: 0.8rem; }
+    .estado { background: #e6f4ea; padding: 0.8rem; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <h1>AgendaTurnos</h1>
+  <p>Portal de información y solicitud de horas médicas. Los datos de esta página son simulados.</p>
+
+  <h2>Especialidades</h2>
+  <ul>
+    <li>Medicina general</li>
+    <li>Pediatría</li>
+    <li>Cardiología</li>
+    <li>Dermatología</li>
+  </ul>
+
+  <h2>Horarios disponibles</h2>
+  <table>
+    <tr><th>Especialidad</th><th>Día</th><th>Horario</th></tr>
+    <tr><td>Medicina general</td><td>Lunes</td><td>09:00 a 12:00</td></tr>
+    <tr><td>Pediatría</td><td>Martes</td><td>14:00 a 17:00</td></tr>
+    <tr><td>Cardiología</td><td>Miércoles</td><td>10:00 a 13:00</td></tr>
+    <tr><td>Dermatología</td><td>Jueves</td><td>15:00 a 18:00</td></tr>
+  </table>
+
+  <h2>Solicitud de hora</h2>
+  <p>Formulario de demostración: no envía ni guarda datos.</p>
+  <form id="form-solicitud" onsubmit="return false;">
+    <label>Nombre de ejemplo
+      <input type="text" name="nombre" placeholder="Nombre de ejemplo">
+    </label>
+    <label>Especialidad
+      <select name="especialidad">
+        <option>Medicina general</option>
+        <option>Pediatría</option>
+        <option>Cardiología</option>
+        <option>Dermatología</option>
+      </select>
+    </label>
+    <label>Fecha preferida
+      <input type="date" name="fecha">
+    </label>
+    <p><button type="submit">Solicitar hora (simulado)</button></p>
+  </form>
+
+  <h2>Estado del servicio</h2>
+  <p class="estado">Servicio operativo (información simulada).</p>
+</body>
+</html>

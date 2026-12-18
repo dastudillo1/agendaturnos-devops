@@ -1,0 +1,138 @@
+# =====================================================================
+# Pipeline CI/CD de AgendaTurnos (entorno de desarrollo simulado)
+# Jobs: build -> test -> deploy
+# =====================================================================
+name: CI-CD AgendaTurnos
+
+# DISPARADORES:
+# - push a main: ejecuta build, test y deploy.
+# - pull_request hacia main: ejecuta solo build y test (deploy se omite).
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# PERMISOS MÍNIMOS: el token automático solo puede leer el repositorio.
+permissions:
+  contents: read
+
+# CONCURRENCIA: si llega una ejecución nueva sobre la misma referencia,
+# se cancela la anterior para no mezclar evidencias.
+concurrency:
+  group: agendaturnos-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ---------------------------------------------------------------
+  # JOB 1: BUILD - valida la configuración y construye la imagen.
+  # ---------------------------------------------------------------
+  build:
+    name: Build (construcción)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener repositorio
+        uses: actions/checkout@v6
+
+      # Detecta errores de sintaxis en compose.yaml sin iniciar contenedores.
+      - name: Validar compose.yaml
+        run: docker compose config --quiet
+
+      # Si el Dockerfile falla, el job termina con error y test no comienza.
+      - name: Construir imagen Docker
+        run: docker build --tag agendaturnos:${{ github.sha }} .
+
+  # ---------------------------------------------------------------
+  # JOB 2: TEST - comprueba el contenido y la ruta verificacion.html.
+  # DEPENDENCIA: needs: build (solo corre si build terminó bien).
+  # ---------------------------------------------------------------
+  test:
+    name: Test (comprobaciones)
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener repositorio
+        uses: actions/checkout@v6
+
+      # El shell de Actions usa "bash -e": el primer comando que falle
+      # detiene el step y marca el job con error.
+      - name: Verificar archivos requeridos
+        run: |
+          test -f index.html
+          test -f verificacion.html
+
+      - name: Verificar contenido de index.html
+        run: |
+          grep -q "Especialidades" index.html
+          grep -q "Horarios disponibles" index.html
+          grep -q "<form" index.html
+          grep -q "Estado del servicio" index.html
+
+      - name: Construir imagen para la prueba
+        run: docker build --tag agendaturnos:test .
+
+      - name: Ejecutar contenedor temporal
+        run: docker run -d --name agenda-test -p 8080:80 agendaturnos:test
+
+      # Hasta 10 intentos (2 s entre cada uno) para dar tiempo a Nginx.
+      - name: Comprobar ruta verificacion.html
+        run: |
+          for intento in 1 2 3 4 5 6 7 8 9 10; do
+            if curl --fail --silent http://localhost:8080/verificacion.html | grep -q "operativo"; then
+              echo "verificacion.html respondió correctamente."
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs agenda-test
+          exit 1
+
+      # always(): se elimina el contenedor temporal aunque algo falle.
+      - name: Eliminar contenedor temporal
+        if: always()
+        run: docker rm -f agenda-test
+
+  # ---------------------------------------------------------------
+  # JOB 3: DEPLOY - despliegue simulado en entorno de desarrollo.
+  # DEPENDENCIA: needs: test.
+  # CONDICIÓN: solo en push a main (nunca en pull_request).
+  # ---------------------------------------------------------------
+  deploy:
+    name: Deploy (desarrollo simulado)
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: development
+    steps:
+      - name: Obtener repositorio
+        uses: actions/checkout@v6
+
+      - name: Levantar servicio con Docker Compose
+        run: docker compose up -d --build
+
+      # Espera hasta 12 intentos (5 s) a que el healthcheck de Compose
+      # declare el estado healthy.
+      - name: Esperar estado healthy
+        run: |
+          for intento in $(seq 1 12); do
+            estado="$(docker inspect --format '{{.State.Health.Status}}' agendaturnos-web)"
+            echo "Intento $intento: $estado"
+            if [ "$estado" = "healthy" ]; then exit 0; fi
+            sleep 5
+          done
+          exit 1
+
+      - name: Mostrar estado del servicio
+        run: docker compose ps
+
+      - name: Consultar verificacion.html
+        run: curl --fail --silent --write-out "\nHTTP %{http_code}\n" http://localhost:8080/verificacion.html
+
+      # always(): conserva logs y limpia aunque falle una verificación.
+      - name: Capturar logs
+        if: always()
+        run: docker compose logs --no-color web
+
+      - name: Limpiar entorno
+        if: always()
+        run: docker compose down --volumes

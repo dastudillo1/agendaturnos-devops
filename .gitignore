@@ -1,0 +1,15 @@
+# Entornos virtuales y cachés
+.venv/
+__pycache__/
+*.pyc
+
+# Credenciales y variables de entorno
+.env
+.env.*
+
+# Archivos del editor y del sistema
+.vscode/
+Thumbs.db
+
+# Comprimidos
+*.zip
