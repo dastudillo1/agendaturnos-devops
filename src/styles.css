@@ -1,0 +1,7 @@
+body { font-family: Arial, sans-serif; max-width: 800px; margin: 2rem auto; padding: 0 1rem; color: #222; }
+h1 { color: #0b5394; }
+h2 { border-bottom: 2px solid #0b5394; padding-bottom: 0.3rem; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1px solid #ccc; padding: 0.5rem; text-align: left; }
+label { display: block; margin-top: 0.8rem; }
+.estado { background: #e6f4ea; padding: 0.8rem; border-radius: 4px; }

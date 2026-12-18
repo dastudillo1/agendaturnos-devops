@@ -6,11 +6,13 @@ Portal web estático de información y solicitud de horas médicas. Los datos so
 
 | Archivo | Función |
 |---|---|
-| `index.html` | Interfaz: especialidades, horarios simulados, formulario no funcional y estado del servicio |
-| `verificacion.html` | Ruta de verificación del servicio |
+| `src/index.html` | Interfaz: especialidades, horarios simulados, formulario no funcional y estado del servicio |
+| `src/styles.css` | Estilos del portal |
+| `src/verificacion.html` | Ruta de verificación del servicio |
 | `Dockerfile` | Construcción de la imagen (Nginx) |
-| `compose.yaml` | Ejecución, healthcheck, límites y rotación de logs |
+| `docker-compose.yml` | Ejecución, healthcheck, límites y rotación de logs |
 | `.github/workflows/ci-cd.yml` | Pipeline CI/CD con los jobs build, test y deploy |
+| `evidencias/` | Salidas de texto de logs y métricas del contenedor |
 
 ## Requisitos
 

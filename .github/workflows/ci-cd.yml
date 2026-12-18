@@ -58,15 +58,16 @@ jobs:
       # detiene el step y marca el job con error.
       - name: Verificar archivos requeridos
         run: |
-          test -f index.html
-          test -f verificacion.html
+          test -f src/index.html
+          test -f src/verificacion.html
+          test -f src/styles.css
 
       - name: Verificar contenido de index.html
         run: |
-          grep -q "Especialidades" index.html
-          grep -q "Horarios disponibles" index.html
-          grep -q "<form" index.html
-          grep -q "Estado del servicio" index.html
+          grep -q "Especialidades" src/index.html
+          grep -q "Horarios disponibles" src/index.html
+          grep -q "<form" src/index.html
+          grep -q "Estado del servicio" src/index.html
 
       - name: Construir imagen para la prueba
         run: docker build --tag agendaturnos:test .
