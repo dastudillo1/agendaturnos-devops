@@ -21,8 +21,8 @@ Portal web estático de información y solicitud de horas médicas. Los datos so
 ## Ejecución local
 
 ```
-git clone https://github.com/[usuario]/[repositorio].git
-cd [repositorio]
+git clone https://github.com/dastudillo1/agendaturnos-devops.git
+cd agendaturnos-devops
 docker compose config
 docker compose up -d --build
 docker compose ps
