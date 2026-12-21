@@ -1,0 +1,5 @@
+# Captura complementaria de docker stats 
+# Comando: docker stats --no-stream agendaturnos-web 
+# Hora local de la captura: 20-12-2026 23:10:11,25 
+CONTAINER ID   NAME               CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O     PIDS
+ad7adaa24f12   agendaturnos-web   0.00%     14.96MiB / 128MiB   11.69%    19.8kB / 73.5kB   0B / 12.3kB   17
